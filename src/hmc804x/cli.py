@@ -18,7 +18,7 @@ def _connect(args: argparse.Namespace) -> HMC804x:
     resource = "SIM" if args.sim else args.resource
     if not resource:
         raise SystemExit(f"Give -r <resource> or set {ENV_VAR}")
-    return HMC804x.connect(resource, baud_rate=args.baud)
+    return HMC804x.connect(resource, baud_rate=args.baud, backend=args.backend)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-r", "--resource", default=os.environ.get(ENV_VAR), help="IP, COMx, VISA string or SIM")
     p.add_argument("--sim", action="store_true", help="Use the simulator")
     p.add_argument("--baud", type=int, default=9600, help="Baud rate for the USB virtual COM port")
+    p.add_argument("--backend", default=None, help="VISA backend, e.g. @py for pyvisa-py")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("idn", help="Print identity")
     s = sub.add_parser("set", help="Set voltage/current of a channel")

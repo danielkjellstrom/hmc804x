@@ -51,7 +51,7 @@ def test_open_routes(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr("hmc804x.transport.VisaTransport", Fake)
     open_transport("COM7", baud_rate=115200)
-    assert seen["r"] == "ASRL7::INSTR" and seen["baud_rate"] == 115200
+    assert seen["r"] == "ASRL7::INSTR" and seen["baud_rate"] == 115200 and seen["backend"] == "@py"
     open_transport("USB0::0x0AAD::0x0135::123::INSTR")
     assert seen["r"] == "USB0::0x0AAD::0x0135::123::INSTR"
     assert isinstance(open_transport("sim"), SimTransport)

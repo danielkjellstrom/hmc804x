@@ -226,8 +226,8 @@ def open_transport(
     if r.upper() == "SIM":
         return SimTransport(timeout=timeout)
     m = _COM_RE.match(r)
-    if m:
-        return VisaTransport(f"ASRL{m.group(1)}::INSTR", timeout=timeout, backend=backend, baud_rate=baud_rate)
+    if m:  # pyvisa-py + pyserial by default: a COM port needs no vendor VISA
+        return VisaTransport(f"ASRL{m.group(1)}::INSTR", timeout=timeout, backend=backend or "@py", baud_rate=baud_rate)
     if "::" in r:
         return VisaTransport(r, timeout=timeout, backend=backend, baud_rate=baud_rate)
     m = _HOST_RE.match(r)

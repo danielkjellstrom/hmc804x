@@ -29,6 +29,8 @@ class Recorder(SimTransport):
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption("--resource", default=os.environ.get("HMC804X_RESOURCE"))
     parser.addoption("--channel", type=int, default=1, help="Channel used by hardware tests")
+    parser.addoption("--baud", type=int, default=9600, help="Baud rate for a COM port")
+    parser.addoption("--backend", default=None, help="VISA backend, e.g. @py")
     parser.addoption("--allow-output", action="store_true", help="Let hardware tests switch the output on")
 
 
@@ -69,7 +71,9 @@ def sim_server() -> Iterator[SimServer]:
 def hw_psu(request: pytest.FixtureRequest) -> Iterator[HMC804x]:
     resource = request.config.getoption("--resource")
     try:
-        p = HMC804x.connect(resource)
+        p = HMC804x.connect(
+            resource, baud_rate=request.config.getoption("--baud"), backend=request.config.getoption("--backend")
+        )
     except HMCError as exc:
         pytest.exit(f"Cannot connect to {resource}: {exc}", returncode=2)
     yield p
